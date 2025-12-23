@@ -10,7 +10,6 @@ import {
 
 import { supabase } from '@/lib/supabaseClient';
 
-import * as React from 'react';
 import { styles } from './styles';
 
 interface LoadTestConfig {
@@ -955,7 +954,7 @@ async function executeOp({
 }) {
   if (op === 'game_state') {
     const { error } = await supabase
-      .from('genshin-bingo-game-state')
+      .from('genshin_bingo_game_state')
       .select('*')
       .eq('id', 1)
       .single();
@@ -966,7 +965,7 @@ async function executeOp({
 
   if (op === 'players') {
     const { error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select(
         'id, name, score, order, board, is_admin, is_ready, profile_image',
       )
@@ -978,7 +977,7 @@ async function executeOp({
 
   if (op === 'chat') {
     const { error } = await supabase
-      .from('genshin-bingo-chat')
+      .from('genshin_bingo_chat')
       .select(
         'id, user_id, user_name, profile_image, message, is_boast, rank, created_at',
       )
@@ -995,7 +994,7 @@ async function executeOp({
 
   if (op === 'write_last_seen') {
     const { error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .update({ last_seen: new Date().toISOString() })
       .eq('id', targetUserId);
 
@@ -1006,7 +1005,7 @@ async function executeOp({
   if (op === 'write_bingo_message') {
     const message = `load-test:${runId}:${targetUserId}:${Date.now()}`;
     const { error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .update({
         bingo_message: message,
         bingo_message_at: new Date().toISOString(),
@@ -1158,7 +1157,7 @@ async function fetchAndApplyTestUserIds({
     );
 
     const { data, error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id, login_id')
       .in('login_id', loginIds)
       .order('id', { ascending: true });
@@ -1213,7 +1212,7 @@ async function createTestUsers({
     );
 
     const { data: existing, error: existingError } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id, login_id')
       .in('login_id', loginIds);
 
@@ -1248,7 +1247,7 @@ async function createTestUsers({
     if (toCreate.length > 0) {
       setTestUsersProgress(`테스트 계정 생성 중... (${toCreate.length}개)`);
       const { error: insertError } = await supabase
-        .from('genshin-bingo-game-user')
+        .from('genshin_bingo_game_user')
         .insert(toCreate);
 
       if (insertError) {

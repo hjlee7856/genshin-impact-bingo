@@ -129,7 +129,7 @@ export const TabPanel = styled('div', {
     flex: 1,
     minHeight: 0,
     boxSizing: 'border-box',
-    paddingBottom: 'calc(58px + env(safe-area-inset-bottom))',
+    paddingBottom: 'calc(58px)',
     md: {
       paddingBottom: '0px',
     },
@@ -179,7 +179,7 @@ export const BottomNav = styled('nav', {
     overflow: 'hidden',
     boxShadow: '0 10px 20px rgba(0, 0, 0, 0.28)',
     backdropFilter: 'blur(8px)',
-    paddingBottom: 'calc(env(safe-area-inset-bottom + 12px))',
+    paddingBottom: '12px',
     md: {
       display: 'none',
     },

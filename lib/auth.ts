@@ -47,7 +47,7 @@ export async function register(
 ): Promise<{ success: boolean; user?: User; error?: string }> {
   try {
     const { data: existingLoginId } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id')
       .eq('login_id', loginId)
       .single();
@@ -56,7 +56,7 @@ export async function register(
       return { success: false, error: '이미 존재하는 아이디입니다.' };
 
     const { data: existingNickname } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id')
       .eq('name', nickname)
       .single();
@@ -69,7 +69,7 @@ export async function register(
     const profileImage = DEFAULT_PROFILE_NAME;
 
     const { data, error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .insert({
         login_id: loginId,
         name: nickname,
@@ -100,7 +100,7 @@ export async function login(
     const hashedPassword = await hashPassword(password);
 
     const { data, error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id, name, password, score, order, is_admin, profile_image')
       .eq('login_id', loginId)
       .single();
@@ -143,7 +143,7 @@ export async function autoLogin(): Promise<{ success: boolean; user?: User }> {
       typeof parsed.name === 'string' ? parsed.name : undefined;
 
     const query = supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id, name, password, score, order, is_admin, profile_image');
 
     const { data, error } = userId
@@ -182,7 +182,7 @@ export async function updateProfileImage(
   profileImage: string,
 ): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ profile_image: profileImage })
     .eq('id', userId);
 
@@ -198,7 +198,7 @@ export async function updateNickname(
     // 비밀번호 확인
     const hashedPassword = await hashPassword(currentPassword);
     const { data: user } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('password, name')
       .eq('id', userId)
       .single();
@@ -209,7 +209,7 @@ export async function updateNickname(
 
     // 중복 닉네임 확인
     const { data: existing } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id')
       .eq('name', newName)
       .single();
@@ -220,7 +220,7 @@ export async function updateNickname(
 
     // 닉네임 업데이트
     const { error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .update({ name: newName })
       .eq('id', userId);
 

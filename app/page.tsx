@@ -1,8 +1,13 @@
 import { BingoGame } from '@/components/BingoGame';
 import GenshinData from 'genshin-data';
 import type { Metadata } from 'next';
-import React from 'react';
+import { cache } from 'react';
 import { Page, Title } from './page.styles';
+
+const getCharacters = cache(async (language: string = 'english') => {
+  const genshinData = new GenshinData({ language: language as any });
+  return await genshinData.characters();
+});
 
 export const metadata: Metadata = {
   title: '원직쉼 송년회 빙고보드',
@@ -35,10 +40,11 @@ export const metadata: Metadata = {
 };
 
 export default async function GenshinImpactBingoPage() {
-  const genshinData = new GenshinData({
-    language: 'korean',
-  });
-  const characters = await genshinData.characters();
+  const [characters, charactersEn] = await Promise.all([
+    getCharacters('korean'),
+    getCharacters(),
+  ]);
+
   const characterNames = characters
     .map((c) => c.name)
     .filter((c) => {
@@ -46,8 +52,6 @@ export default async function GenshinImpactBingoPage() {
       return true;
     });
 
-  const genshinEnData = new GenshinData();
-  const charactersEn = await genshinEnData.characters();
   const characterEnNames = charactersEn
     .map((c) => c.name)
     .filter((c) => {

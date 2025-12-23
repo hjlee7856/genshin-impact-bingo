@@ -1,13 +1,15 @@
 'use client';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  getProfileImagePath,
-  logout,
-  updateProfileImage,
-  type User,
-} from '../../lib/auth';
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { logout, updateProfileImage, type User } from '../../lib/auth';
 import {
   checkAndUpdateAllScores,
   checkGameFinish,
@@ -26,10 +28,8 @@ import {
   validateStartRequest,
   type Player,
 } from '../../lib/game';
-import { BingoBoard, type BingoBoardActions } from '../BingoBoard/BingoBoard';
 import { LoginModal } from '../LoginModal';
 import { ProfileSelectModal } from '../ProfileSelectModal';
-import { Ranking } from '../Ranking';
 import {
   BoardActionButton,
   BoardActionDangerButton,
@@ -46,11 +46,7 @@ import {
   DrawnNameTag,
   GamePanelContainer,
   GameStatus,
-  Header,
-  HelpButton,
-  LogoutButton,
   ModalOverlay,
-  ProfileImage,
   ReadyButton,
   ReadySection,
   ResetButton,
@@ -58,10 +54,10 @@ import {
   StatusText,
   TurnInfo,
   TurnSection,
-  UserInfo,
-  UserName,
 } from './BingoGame.styles';
+import { UserHeader } from './UserHeader';
 
+import React from 'react';
 import {
   calculateRankMap,
   sortPlayersByCompleteThenScore,
@@ -74,14 +70,17 @@ import {
   playReadySound,
   playSelectSound,
 } from '../../lib/sounds';
+import { BingoBoard, type BingoBoardActions } from '../BingoBoard/BingoBoard';
 import { Chat } from '../Chat';
 import { NicknameChangeModal } from '../NicknameChangeModal';
+import { Ranking } from '../Ranking';
 import { ReadyStatus } from '../ReadyStatus';
 import { AdminMenu } from './AdminMenu';
 import { BingoGameTabs } from './BingoGameTabs';
 import { useGameData, useOnlinePresenceUserIds } from './hooks';
-import { FinishModal } from './modals';
-import React from 'react';
+const FinishModal = lazy(() =>
+  import('./modals').then((module) => ({ default: module.FinishModal })),
+);
 
 type GameTabKey = 'game' | 'ranking' | 'chat';
 
@@ -90,7 +89,7 @@ interface BingoGameProps {
   characterEnNames: string[];
 }
 
-export function BingoGame({
+export const BingoGame = React.memo(function BingoGame({
   characterNames,
   characterEnNames,
 }: BingoGameProps) {
@@ -218,43 +217,46 @@ export function BingoGame({
     };
   }, [gameState, isLeader, onlineUserIds, players]);
 
-  const handleLogin = async (loggedInUser: User) => {
-    setUser(loggedInUser);
-    setHasDismissedProfileSetup(false);
-    setHasSelectedMode(false);
+  const handleLogin = useCallback(
+    async (loggedInUser: User) => {
+      setUser(loggedInUser);
+      setHasDismissedProfileSetup(false);
+      setHasSelectedMode(false);
 
-    const [currentGameState, playerList] = await Promise.all([
-      getGameState(),
-      getAllPlayers(),
-    ]);
+      const [currentGameState, playerList] = await Promise.all([
+        getGameState(),
+        getAllPlayers(),
+      ]);
 
-    if (!currentGameState) return;
-    if (!currentGameState.is_started) return;
-    if (currentGameState.is_finished) return;
+      if (!currentGameState) return;
+      if (!currentGameState.is_started) return;
+      if (currentGameState.is_finished) return;
 
-    const me = playerList.find((p: Player) => p.id === loggedInUser.id);
-    if (!me) return;
+      const me = playerList.find((p: Player) => p.id === loggedInUser.id);
+      if (!me) return;
 
-    const filledCount = me.board.filter(
-      (item: string | null) => item && item !== '',
-    ).length;
-    if (filledCount !== 25) return;
-    if (me.order > 0) return;
+      const filledCount = me.board.filter(
+        (item: string | null) => item && item !== '',
+      ).length;
+      if (filledCount !== 25) return;
+      if (me.order > 0) return;
 
-    const success = await joinGameInProgress(loggedInUser.id);
-    if (!success) return;
+      const success = await joinGameInProgress(loggedInUser.id);
+      if (!success) return;
 
-    const updatedPlayers = await getAllPlayers();
-    setPlayers(updatedPlayers);
-  };
+      const updatedPlayers = await getAllPlayers();
+      setPlayers(updatedPlayers);
+    },
+    [setPlayers],
+  );
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     if (user) localStorage.removeItem(`genshin-bingo-selected-mode:${user.id}`);
     logout();
     setUser(null);
     setHasDismissedProfileSetup(false);
     setHasSelectedMode(false);
-  };
+  }, [user]);
 
   useEffect(() => {
     if (!user) return;
@@ -702,36 +704,14 @@ export function BingoGame({
 
   return (
     <Container>
-      {!user.is_admin && (
-        <HelpButton type="button" onClick={() => setShowHelpModal(true)}>
-          도움말
-        </HelpButton>
-      )}
-      <Header>
-        <UserInfo>
-          <ProfileImage
-            onClick={() => setShowProfileModal(true)}
-            style={{ cursor: 'pointer' }}
-            title="프로필 사진 변경"
-          >
-            <Image
-              src={getProfileImagePath(user.profile_image || 'Nahida')}
-              alt={user.name}
-              width={36}
-              height={36}
-              style={{ borderRadius: '50%', objectFit: 'cover' }}
-            />
-          </ProfileImage>
-          <UserName
-            onClick={() => setShowNicknameModal(true)}
-            style={{ cursor: 'pointer' }}
-            title="클릭하여 닉네임 변경"
-          >
-            {user.name}
-          </UserName>
-          <LogoutButton onClick={handleLogout}>로그아웃</LogoutButton>
-        </UserInfo>
-      </Header>
+      <UserHeader
+        user={user}
+        isAdmin={user.is_admin}
+        onLogout={handleLogout}
+        onProfileClick={() => setShowProfileModal(true)}
+        onNameClick={() => setShowNicknameModal(true)}
+        onHelpClick={() => setShowHelpModal(true)}
+      />
 
       <BingoGameTabs
         activeTab={activeTab}
@@ -744,13 +724,15 @@ export function BingoGame({
       />
 
       {/* 게임 종료 모달 */}
-      <FinishModal
-        isOpen={showFinishModal}
-        finalRanking={finalRanking}
-        userId={user.id}
-        isAdmin={user.is_admin}
-        onReset={() => setShowFinishModal(false)}
-      />
+      <Suspense fallback={<div>로딩 중...</div>}>
+        <FinishModal
+          isOpen={showFinishModal}
+          finalRanking={finalRanking}
+          userId={user.id}
+          isAdmin={user.is_admin}
+          onReset={() => setShowFinishModal(false)}
+        />
+      </Suspense>
 
       {/* 프로필 변경 모달 */}
       <ProfileSelectModal
@@ -995,4 +977,4 @@ export function BingoGame({
       )}
     </Container>
   );
-}
+});

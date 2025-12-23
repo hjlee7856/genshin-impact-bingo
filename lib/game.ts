@@ -67,7 +67,7 @@ export async function selectDrawName({
   const newDrawnNames = [...resolvedExpectedDrawnNames, resolvedSelectedName];
 
   const { error, data } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({
       drawn_names: newDrawnNames,
     })
@@ -129,7 +129,7 @@ const REQUEST_MESSAGE_PREFIX = '__REQUEST__:';
 export async function getGameState(): Promise<GameState | null> {
   try {
     const { data, error } = await supabase
-      .from('genshin-bingo-game-state')
+      .from('genshin_bingo_game_state')
       .select('*')
       .eq('id', GAME_STATE_ID)
       .single();
@@ -205,7 +205,7 @@ export async function startGame({
   const firstOrder = Math.min(...shuffledIndices);
 
   const { error: stateError } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .upsert({
       id: GAME_STATE_ID,
       is_started: true,
@@ -224,7 +224,7 @@ export async function startGame({
 
   // 게임 시작 후 준비 상태 초기화 (다음 게임을 위해)
   await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ is_ready: false })
     .gte('id', 0);
 
@@ -234,7 +234,7 @@ export async function startGame({
 export async function resetGame(): Promise<boolean> {
   // 게임 상태 초기화
   const { error: stateError } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .upsert({
       id: GAME_STATE_ID,
       is_started: false,
@@ -253,7 +253,7 @@ export async function resetGame(): Promise<boolean> {
 
   // 모든 플레이어 점수, 보드, 준비 상태 초기화
   const { error: playerError } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ score: 0, board: [], is_ready: false, order: 0 })
     .gte('id', 0);
 
@@ -281,7 +281,7 @@ export async function drawName(
   const newDrawnNames = [...resolvedDrawnNames, drawnName];
 
   const { error, data } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({ drawn_names: newDrawnNames })
     .eq('id', GAME_STATE_ID)
     .eq('drawn_names', toPostgresTextArrayLiteral(resolvedDrawnNames))
@@ -304,7 +304,7 @@ export async function nextTurn(
   onlineUserIds: number[] = [],
 ): Promise<boolean> {
   const { data: rawState, error: stateError } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .select('*')
     .eq('id', GAME_STATE_ID)
     .single();
@@ -330,7 +330,7 @@ export async function nextTurn(
   if (orderedPlayers.length === 0) {
     // 참여 중인 플레이어가 아예 없으면 게임 종료
     await supabase
-      .from('genshin-bingo-game-state')
+      .from('genshin_bingo_game_state')
       .update({ is_started: false, is_finished: true })
       .eq('id', GAME_STATE_ID);
     return false;
@@ -352,7 +352,7 @@ export async function nextTurn(
     activePlayers[nextIndex]?.order ?? activePlayers[0]?.order ?? 1;
 
   const { error } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({
       current_order: nextOrder,
       turn_started_at: new Date().toISOString(),
@@ -374,7 +374,7 @@ export async function validateAndAutoAdvanceTurn(args?: {
 }> {
   const resolvedOnlineUserIds = args?.onlineUserIds ?? [];
   const { data: rawState, error: stateError } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .select('*')
     .eq('id', GAME_STATE_ID)
     .single();
@@ -457,7 +457,7 @@ export async function joinGameInProgress(userId: number): Promise<boolean> {
 
   // 새 플레이어에게 다음 순서 부여 (여전히 order=0인 경우에만)
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ order: maxOrder + 1 })
     .eq('id', userId);
 
@@ -466,7 +466,7 @@ export async function joinGameInProgress(userId: number): Promise<boolean> {
 
 export async function getAllPlayers(): Promise<Player[]> {
   const { data, error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .select(
       'id, name, score, order, board, is_admin, is_ready, last_seen, bingo_message, bingo_message_at, profile_image',
     )
@@ -479,7 +479,7 @@ export async function getAllPlayers(): Promise<Player[]> {
 // 특정 플레이어의 보드 조회
 export async function getPlayerBoard(userId: number): Promise<string[]> {
   const { data, error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .select('board')
     .eq('id', userId)
     .single();
@@ -500,7 +500,7 @@ export function subscribeToPlayerBoard(
       {
         event: 'UPDATE',
         schema: 'public',
-        table: 'genshin-bingo-game-user',
+        table: 'genshin_bingo_game_user',
         filter: `id=eq.${userId}`,
       },
       (payload) => {
@@ -513,7 +513,7 @@ export function subscribeToPlayerBoard(
 
 export async function getPlayersRanking(): Promise<Player[]> {
   const { data, error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .select(
       'id, name, score, order, board, is_admin, is_ready, last_seen, bingo_message, bingo_message_at, profile_image',
     )
@@ -525,7 +525,7 @@ export async function getPlayersRanking(): Promise<Player[]> {
 
 export async function deletePlayer(userId: number): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .delete()
     .eq('id', userId);
 
@@ -535,7 +535,7 @@ export async function deletePlayer(userId: number): Promise<boolean> {
 // 플레이어 로그오프 처리 (준비 상태만 해제)
 export async function setPlayerOffline(userId: number): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({
       is_ready: false,
     })
@@ -571,7 +571,7 @@ export async function updatePlayerScore(
   score: number,
 ): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ score })
     .eq('id', userId);
 
@@ -602,7 +602,7 @@ export async function saveBoard(
   board: string[],
 ): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ board })
     .eq('id', userId);
 
@@ -614,7 +614,7 @@ export async function updatePlayerOrder(
   order: number,
 ): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ order })
     .eq('id', userId);
 
@@ -624,7 +624,7 @@ export async function updatePlayerOrder(
 // 준비 상태 토글
 export async function toggleReady(userId: number): Promise<boolean> {
   const { data: player } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .select('is_ready')
     .eq('id', userId)
     .single();
@@ -634,7 +634,7 @@ export async function toggleReady(userId: number): Promise<boolean> {
   const newReadyState = !player.is_ready;
 
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ is_ready: newReadyState })
     .eq('id', userId);
 
@@ -648,7 +648,7 @@ export async function toggleReady(userId: number): Promise<boolean> {
         (id) => id !== userId,
       );
       await supabase
-        .from('genshin-bingo-game-state')
+        .from('genshin_bingo_game_state')
         .update({ start_agreed_users: newAgreedUsers })
         .eq('id', GAME_STATE_ID);
     }
@@ -660,7 +660,7 @@ export async function toggleReady(userId: number): Promise<boolean> {
 // 모든 플레이어 준비 상태 초기화
 export async function resetAllReadyStatus(): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ is_ready: false })
     .gte('id', 0);
 
@@ -670,7 +670,7 @@ export async function resetAllReadyStatus(): Promise<boolean> {
 // 특정 플레이어 준비 상태 해제
 export async function setReadyFalse(userId: number): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ is_ready: false })
     .eq('id', userId);
 
@@ -683,7 +683,7 @@ export async function updateOnlineStatus(
   _isOnline: boolean,
 ): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({
       last_seen: new Date().toISOString(),
     })
@@ -705,7 +705,7 @@ export async function finishGame(
     winnerIds && winnerIds.length > 0 ? winnerIds : [winnerId];
 
   const { error: stateError } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({
       is_started: false,
       is_finished: true,
@@ -718,7 +718,7 @@ export async function finishGame(
 
   // 모든 플레이어 준비 상태 초기화
   const { error: playerError } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({ is_ready: false })
     .gte('id', 0);
 
@@ -795,7 +795,7 @@ export function subscribeToGameState(callback: (state: GameState) => void) {
     .channel(channelName)
     .on(
       'postgres_changes',
-      { event: '*', schema: 'public', table: 'genshin-bingo-game-state' },
+      { event: '*', schema: 'public', table: 'genshin_bingo_game_state' },
       (payload) => {
         callback(payload.new as GameState);
       },
@@ -811,7 +811,7 @@ export function subscribeToPlayers(callback: (players: Player[]) => void) {
     .channel(channelName)
     .on(
       'postgres_changes',
-      { event: '*', schema: 'public', table: 'genshin-bingo-game-user' },
+      { event: '*', schema: 'public', table: 'genshin_bingo_game_user' },
       async (payload) => {
         if (
           payload.eventType === 'UPDATE' &&
@@ -896,7 +896,7 @@ export async function requestStartGame(
   }
 
   const { error } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({
       start_requested_by: userId,
       start_agreed_users: [userId], // 요청자는 자동 동의
@@ -925,7 +925,7 @@ export async function agreeToStartGame(
   const newAgreedUsers = [...gameState.start_agreed_users, userId];
 
   const { error } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({ start_agreed_users: newAgreedUsers })
     .eq('id', GAME_STATE_ID);
 
@@ -946,7 +946,7 @@ export async function agreeToStartGame(
 // 게임 시작 요청 취소
 export async function cancelStartRequest(): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-state')
+    .from('genshin_bingo_game_state')
     .update({
       start_requested_by: null,
       start_agreed_users: [],
@@ -1027,7 +1027,7 @@ export async function validateStartRequest(): Promise<{
   // 동의 목록이 변경되었으면 업데이트
   if (validAgreedUsers.length !== gameState.start_agreed_users.length) {
     await supabase
-      .from('genshin-bingo-game-state')
+      .from('genshin_bingo_game_state')
       .update({ start_agreed_users: validAgreedUsers })
       .eq('id', GAME_STATE_ID);
   }
@@ -1041,7 +1041,7 @@ export async function sendBingoMessage(
   message: string,
 ): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({
       bingo_message: message,
       bingo_message_at: new Date().toISOString(),
@@ -1054,7 +1054,7 @@ export async function sendBingoMessage(
 // 빙고 메시지 초기화
 export async function clearBingoMessage(userId: number): Promise<boolean> {
   const { error } = await supabase
-    .from('genshin-bingo-game-user')
+    .from('genshin_bingo_game_user')
     .update({
       bingo_message: null,
       bingo_message_at: null,
@@ -1085,7 +1085,7 @@ export async function sendChatMessage(
   isBoast = false,
   rank?: number,
 ): Promise<boolean> {
-  const { error } = await supabase.from('genshin-bingo-chat').insert({
+  const { error } = await supabase.from('genshin_bingo_chat').insert({
     user_id: userId,
     user_name: userName,
     profile_image: profileImage,
@@ -1154,7 +1154,7 @@ export async function sendRequestChatMessage({
 // 채팅 메시지 조회 (최근 50개)
 export async function getChatMessages(): Promise<ChatMessage[]> {
   const { data, error } = await supabase
-    .from('genshin-bingo-chat')
+    .from('genshin_bingo_chat')
     .select('*')
     .order('created_at', { ascending: false })
     .limit(50);
@@ -1176,7 +1176,7 @@ export function subscribeToChatMessages(
     .channel(channelName)
     .on(
       'postgres_changes',
-      { event: 'INSERT', schema: 'public', table: 'genshin-bingo-chat' },
+      { event: 'INSERT', schema: 'public', table: 'genshin_bingo_chat' },
       (payload) => {
         onNewMessage(payload.new as ChatMessage);
       },

@@ -5,7 +5,7 @@ const ONLINE_GRACE_MS = 45_000;
 export async function getOnlineUserIds(): Promise<number[]> {
   try {
     const { data, error } = await supabase
-      .from('genshin-bingo-game-user')
+      .from('genshin_bingo_game_user')
       .select('id, last_seen');
 
     if (error || !data) return [];

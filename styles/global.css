@@ -1,6 +1,38 @@
+@import 'styled-system/css';
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
 @layer reset, base, tokens, recipes, utilities;
 
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+:root {
+  --bingo-page-bg: #1e1f22;
+  --bingo-surface: #2b2d31;
+  --bingo-surface-2: #3f4147;
+  --bingo-surface-3: #111214;
+  --bingo-border: #3f4147;
+  --bingo-border-2: #4f545c;
+  --bingo-offline: #747f8d;
+  --bingo-text: #ffffff;
+  --bingo-text-muted: #b5bac1;
+  --bingo-text-subtle: #6d6f78;
+  --bingo-primary: #5865f2;
+  --bingo-primary-hover: #4752c4;
+  --bingo-danger: #ed4245;
+  --bingo-danger-hover: #c73e3a;
+  --bingo-success: #3ba55c;
+  --bingo-success-hover: #2d8049;
+  --bingo-warning: #faa61a;
+  --bingo-warning-hover: #d99316;
+  --bingo-gold: #ffd700;
+  --bingo-gold-bg: #3d3520;
+  --bingo-matched-bg: #1a4a2a;
+  --bingo-matched-text: #4ade80;
+  --bingo-shadow-primary-button: 0 4px 12px rgba(88, 101, 242, 0.4);
+  --bingo-shadow-danger-button: 0 4px 12px rgba(237, 66, 69, 0.4);
+  --bingo-shadow-glow-green:
+    0 0 8px #4ade80, 0 0 16px #4ade80, inset 0 0 8px rgba(74, 222, 128, 0.3);
+  --bingo-shadow-glow-gold:
+    0 0 8px #ffd700, 0 0 16px #ffd700, inset 0 0 8px rgba(255, 215, 0, 0.3);
+}
 
 * {
   box-sizing: border-box;
