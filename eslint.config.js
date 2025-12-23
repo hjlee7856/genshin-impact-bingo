@@ -1,3 +1,9 @@
+import next from '@next/eslint-config-next';
+import typescript from '@typescript-eslint/eslint-plugin';
+import typescriptParser from '@typescript-eslint/parser';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
+
 export default [
   {
     ignores: ['node_modules/**', '.next/**'],
@@ -5,6 +11,7 @@ export default [
   {
     files: ['**/*.{ts,tsx,js,jsx}'],
     languageOptions: {
+      parser: typescriptParser,
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
@@ -14,25 +21,14 @@ export default [
         },
       },
     },
-    settings: {
-      react: {
-        version: 'detect',
-      },
-    },
     plugins: {
-      '@typescript-eslint': {},
-      react: {},
-      'react-hooks': {},
+      '@typescript-eslint': typescript,
+      react,
+      'react-hooks': reactHooks,
     },
-    extends: [
-      'eslint:recommended',
-      'plugin:@typescript-eslint/recommended',
-      'plugin:react/recommended',
-      'plugin:react-hooks/recommended',
-      'next/core-web-vitals',
-    ],
     rules: {
       'react/react-in-jsx-scope': 'off',
     },
   },
+  next,
 ];
